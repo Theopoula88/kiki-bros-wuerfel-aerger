@@ -1,0 +1,71 @@
+# Projektbeschreibung für eine KI: kiki.bros.bot Würfel Ärger
+
+Du bekommst hier die vollständige Beschreibung eines fertigen Browser-Spiels. Nutze sie, um Fragen dazu zu beantworten oder das Spiel weiterzuentwickeln. Bitte halte dich an Figuren, Ton und Technik wie beschrieben.
+
+## 1. Worum geht es?
+
+Ein Würfel-Laufspiel (Familie der Ludo-/Pachisi-Spiele) für 2 bis 4 Spieler im Stil des **kiki.bros.bot**-Projekts. Statt farbiger Hütchen ziehen die Köpfe der vier Figuren über das Brett. Kinderfreundlich, verspielt, mit Bouzouki-Klängen.
+
+**Die Figuren** (feste Reihenfolge = Spielerplätze):
+
+| Platz | Figur | Farbe | Aussehen |
+|---|---|---|---|
+| 1 | **Joti** | Rot `#e0413a` | großer Bruder, lockige braune Haare, schwarze Brille |
+| 2 | **Mick** | Blau `#2f74d8` | lockige braune Haare, runde goldene Brille, Hörgerät, blauer Pulli |
+| 3 | **Kiki** | Grün `#2fa65a` | lange grün-blaue Haare, Sommersprossen, Herz-Ohrring |
+| 4 | **Biskoti** | Gelb `#f2bd1d` | kleiner weißer Roboter mit Kopfhörern, goldenem Lorbeerkranz und blauem Umhang |
+
+## 2. Spielregeln
+
+- Jede Figur hat **4 Spielsteine**. Sie starten im eigenen Haus (einer Burg in der Ecke).
+- Gewürfelt wird mit einem 3D-Würfel (Klick auf Würfel/Knopf oder Leertaste).
+- **Mit einer 6** darf ein Stein aufs Startfeld. Nach einer 6 wird noch einmal gewürfelt.
+- Herauskommen ist Pflicht, und das Startfeld muss zuerst geräumt werden.
+- Wer mit seinem Stein genau auf dem Feld eines Gegners landet, **wirft ihn raus**. Der Stein muss zurück ins Haus (mit Kampfszene).
+- Auf eigene Steine darf man nicht ziehen. Im Zielbereich darf nicht übersprungen werden.
+- Wenn kein Stein auf dem Brett ist, gibt es **3 Würfelversuche**.
+- Sieger ist, wer zuerst **alle 4 Steine im Ziel** hat. Danach wird um die weiteren Plätze weitergespielt.
+
+## 3. Bedienung und Ablauf
+
+- **Startfenster** („Neues Spiel“) mit dem Bild von Biskoti („Gefalle ich euch?“): Für jede Figur Name eingeben und **Mensch / Computer / aus** wählen (mindestens 2). Option „Computer zieht schnell“. Die Einstellungen werden im Browser gespeichert (`localStorage`, Schlüssel `kbw-setup`).
+- Ziehbare Steine pulsieren. Beim Darüberfahren zeigt ein gestrichelter Kreis das Zielfeld.
+- Rechts: Status, Würfel, Spielerliste mit Köpfen und Fortschritt („Ziel 2/4“), Protokoll, Knöpfe **Neues Spiel · Ton an/aus · Musik an/aus**.
+- **Siegerfenster** mit dem Bild „Joti, Kiki und Mick beim Essen“, dem Text „Geschafft – jetzt erst mal was essen! 🍝“ und der Platzierung.
+
+## 4. Computer-Gegner
+
+Bewertet jeden möglichen Zug mit Punkten: Rauswerfen (sehr hoch), Herauskommen, ins Ziel ziehen, Weiterkommen. Er meidet Felder, auf denen er selbst rausgeworfen werden könnte, und rettet bedrohte Steine. Dazu kommt ein kleiner Zufallsanteil.
+
+## 5. Gestaltung
+
+- Hintergrund **griechisches Blau** (`#1d4e89` / dunkel `#0b1a33`), helles/dunkles Farbschema
+- Spielbrett: **Wiese** mit Feldweg, Bäumen und Felsen; die Häuser sind **Burgen** mit Fähnchen in Figurenfarbe
+- Spielsteine: runde Köpfe der Figuren mit farbigem Rand
+- Titel mit den vier Köpfen nebeneinander + „kiki.bros.bot Würfel Ärger“
+- Schrift: **lokale runde Systemschrift** (Segoe UI Rounded / Arial Rounded), **keine Google Fonts**
+- Animationen: hüpfende Steine, rollender 3D-Würfel, Kampfszene beim Rauswurf (die zwei Köpfe mit Schwertern), Wackeln des Bretts; `prefers-reduced-motion` wird beachtet
+
+## 6. Klang: Bouzouki
+
+- Alle Töne werden **im Browser berechnet** (Web Audio API, Karplus-Strong-Saitensynthese), es gibt **keine Audiodateien**.
+- Bouzouki-Charakter: heller, metallischer Anschlag, doppelt bespannte Saiten (zwei leicht verstimmte Saiten + Oktavsaite), **Tremolo** (schnelles Zupfen), leichtes Echo.
+- Tonleiter: **Hijaz auf D** (D – Es – Fis – G – A – B – C), wie im Rembetiko.
+- Effekte: Würfeln, jeder Schritt, Herauskommen, Rauswurf (absteigender Lauf + tiefer Basston), Stein im Ziel, Sieg (kleine Melodie mit Tremolo).
+- **Hintergrundmusik** (standardmäßig aus): ein kleiner Tanz im Hasapiko-Stil (4/4, 104 Schläge/Minute), Bass D/A im Wechsel, Melodie wird jedes Mal neu aus der Hijaz-Tonleiter erfunden. Es ist kein bekanntes Lied.
+
+## 7. Technik und Dateien
+
+- `index.html`: das komplette Spiel (HTML, CSS, JavaScript in einer Datei, ohne Frameworks)
+- `bilder/joti.png`, `mick.png`, `kiki.png`, `boskoti.png`: runde Köpfe (Biskoti heißt intern `boskoti.png`)
+- `bilder/biskoti-gefalle-ich-euch.webp`: Startfenster
+- `bilder/familie-essen.webp`: Siegerfenster
+- Läuft komplett im Browser, offline-fähig, keine Anmeldung, keine Datenbank, keine API-Schlüssel
+- Basis war das Spiel „Ärgere dich nicht.html“ der Projektinhaberin, umgebaut auf das kiki.bros.bot-Thema
+
+## 8. Mögliche nächste Schritte
+
+- **Online spielen mit Freunden per Raumcode** (braucht einen Echtzeit-Dienst wie Supabase Realtime; Würfelergebnisse sollten nicht vom Browser eines Spielers kommen). Ohne Chat, ohne Fotos, ohne echte Namen.
+- Online mit Fremden nur mit zusätzlichem Schutz (kinderfreundliches Projekt), Datenschutzerklärung nötig.
+- Optional ein kinderfreundlicher Computer-Modus wie beim kiki.bros.bot-Tic-Tac-Toe (Kind gewinnt regelmäßig).
+- Veröffentlichung über GitHub Pages.
