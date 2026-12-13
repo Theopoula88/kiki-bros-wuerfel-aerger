@@ -138,6 +138,8 @@ label.ck input{width:20px;height:20px}
 .seat{cursor:default}.seat.taken{border-style:solid}.seat div{display:grid;line-height:1.2}.seat small{color:var(--muted)}
 .take{margin-left:auto;min-height:38px;padding:0 12px;border:0;border-radius:10px;background:#1d4e89;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #0b1a33}
 .mine{margin-left:auto;font-weight:700;font-size:14px;color:var(--c)}
+.foot{text-align:center;padding:8px 16px 28px;font-size:14px;color:#ffe9a8}
+.foot a{color:#fff;font-weight:700}
 @media(max-width:600px){.side{width:92vw}.tray{height:130px}}
 @media(prefers-reduced-motion:reduce){.toss,.pc.mv,.pc.hop{animation:none}.cube{transition-duration:.2s}}
 </style>
@@ -169,6 +171,7 @@ label.ck input{width:20px;height:20px}
     </div>
   </div>
 </div>
+<footer class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
 
 <div class="ov" id="setupOv">
   <div class="dlg">
@@ -183,6 +186,7 @@ label.ck input{width:20px;height:20px}
       <label class="ck"><input type="checkbox" id="fast"> Computer zieht schnell</label>
       <button class="btn" id="startBtn" style="margin-top:12px">Los geht's!</button>
       <p class="hint" id="serr"></p>
+      <p class="hint" style="font-size:12px"><a href="impressum.html" style="color:inherit">Impressum</a> · <a href="datenschutz.html" style="color:inherit">Datenschutz</a></p>
     </div>
     <div id="paneOnline" hidden>
       <div id="onMenu" class="on-pane">
