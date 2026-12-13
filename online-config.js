@@ -10,6 +10,6 @@
 // ⚠️ NIEMALS den GEHEIMEN Schlüssel ("Secret key" / "service_role") hier eintragen!
 //    Der darf nie in den Code und nie auf GitHub.
 window.ONLINE_CONFIG = {
-  url: '',
-  key: ''
+  url: 'https://nhykeqvdjkzzfqcgzgoo.supabase.co',
+  key: 'sb_publishable_l1UvKQ-8VHImVWoSUFeWjQ_nrXW0Jns'
 };
