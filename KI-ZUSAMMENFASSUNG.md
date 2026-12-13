@@ -29,6 +29,7 @@ Ein Würfel-Laufspiel (Familie der Ludo-/Pachisi-Spiele) für 2 bis 4 Spieler im
 ## 3. Bedienung und Ablauf
 
 - **Startfenster** („Neues Spiel“) mit dem Bild von Biskoti („Gefalle ich euch?“): Für jede Figur Name eingeben und **Mensch / Computer / aus** wählen (mindestens 2). Option „Computer zieht schnell“. Die Einstellungen werden im Browser gespeichert (`localStorage`, Schlüssel `kbw-setup`).
+- **Eigenes Bild:** Im Startfenster tippt man auf einen Kopf (📷) und wählt ein Foto. Es wird im Browser mittig quadratisch auf 160×160 px zugeschnitten (JPEG) und erscheint auf Spielsteinen, Spielerliste und Kampfszene. Gespeichert wird es **nur auf dem eigenen Gerät** (`localStorage`, Schlüssel `kbw-bild-0` bis `kbw-bild-3`), nichts wird hochgeladen. Das rote × stellt die Originalfigur wieder her.
 - Ziehbare Steine pulsieren. Beim Darüberfahren zeigt ein gestrichelter Kreis das Zielfeld.
 - Rechts: Status, Würfel, Spielerliste mit Köpfen und Fortschritt („Ziel 2/4“), Protokoll, Knöpfe **Neues Spiel · Ton an/aus · Musik an/aus**.
 - **Siegerfenster** mit dem Bild „Joti, Kiki und Mick beim Essen“, dem Text „Geschafft – jetzt erst mal was essen! 🍝“ und der Platzierung.

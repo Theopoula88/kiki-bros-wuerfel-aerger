@@ -23,7 +23,14 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:70
 .heads{display:flex}
 .heads img{width:46px;height:46px;border-radius:50%;margin-left:-12px;box-shadow:0 0 0 3px var(--c),0 4px 8px #0006;background:#fff}
 .heads img:first-child{margin-left:0}
-.av{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--c);background:#fff}
+.av{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--c);background:#fff;object-fit:cover}
+.avwrap{position:relative;width:34px;height:34px}
+.avbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:50%;display:block}
+.avbtn .av{width:34px;height:34px}
+.avbtn:hover .av{box-shadow:0 0 0 3px var(--c),0 0 0 6px #fff8}
+.avbtn::after{content:"📷";position:absolute;right:-6px;bottom:-6px;font-size:13px;line-height:1;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 3px #0005}
+.avreset{position:absolute;left:-8px;top:-8px;width:20px;height:20px;border-radius:50%;border:0;background:#d9472f;color:#fff;font-size:14px;line-height:20px;padding:0;cursor:pointer}
+.avreset[hidden]{display:none}
 .dlg-img{display:block;width:100%;border-radius:16px;margin:0 0 12px;box-shadow:0 6px 16px #0004}
 .dlg-head{display:flex;align-items:center;gap:14px}
 .dlg-head img{width:110px;height:110px;border-radius:16px;object-fit:cover;flex:none;box-shadow:0 6px 16px #0004}
@@ -135,7 +142,7 @@ label.ck input{width:20px;height:20px}
     <div class="dlg-head">
       <img src="bilder/biskoti-gefalle-ich-euch.webp" alt="Biskoti fragt: Gefalle ich euch?">
       <div><h2>Neues Spiel</h2>
-      <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler).</p></div>
+      <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler). Tippe auf einen Kopf 📷, um ein eigenes Bild zu wählen.</p></div>
     </div>
     <div class="setup" id="setup"></div>
     <label class="ck"><input type="checkbox" id="fast"> Computer zieht schnell</label>
@@ -198,7 +205,7 @@ PATH.forEach((xy,i)=>{const p=START.indexOf(i);mk(p<0?'f':'f st',p<0?null:p,xy)}
 HOME.forEach((h,p)=>h.forEach(xy=>mk('f hm',p,xy)));
 BASE.forEach((b,p)=>b.forEach(xy=>mk('f bs',p,xy)));
 const ghost=mk('ghost',null,[5,5]);
-for(let p=0;p<4;p++)for(let i=0;i<4;i++){const e=mk('pc',p,BASE[p][i]);e.style.setProperty('--img',`url(${COL[p].img})`);e.addEventListener('click',()=>pick(p,i));e.addEventListener('mouseenter',()=>preview(p,i));e.addEventListener('mouseleave',()=>ghost.style.display='none');els[p].push(e)}
+for(let p=0;p<4;p++)for(let i=0;i<4;i++){const e=mk('pc',p,BASE[p][i]);e.style.setProperty('--img',`url("${COL[p].img}")`);e.addEventListener('click',()=>pick(p,i));e.addEventListener('mouseenter',()=>preview(p,i));e.addEventListener('mouseleave',()=>ghost.style.display='none');els[p].push(e)}
 
 // --- Würfel
 for(let f=1;f<=6;f++){const d=document.createElement('div');d.className='face';d.style.transform=FT[f];d.innerHTML=[...Array(9)].map((_,k)=>`<i class="${PIPS[f].includes(k)?'':'n'}"></i>`).join('');cube.appendChild(d)}
@@ -424,9 +431,41 @@ function over(){S.phase='over';ui();status('Spiel vorbei!');
 // --- Setup
 const def=['human','cpu','cpu','cpu'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('kbw-setup')||'{}')}catch(e){}
-$('#setup').innerHTML=COL.map((k,i)=>`<div class="su"><img class="av" src="${k.img}" alt="" style="--c:${k.c}"><input id="nm${i}" aria-label="Name für ${k.n}" maxlength="14"><select id="ty${i}" aria-label="Typ ${k.n}"><option value="human">Mensch</option><option value="cpu">Computer</option><option value="off">– aus –</option></select></div>`).join('');
+$('#setup').innerHTML=COL.map((k,i)=>`<div class="su"><div class="avwrap" style="--c:${k.c}"><button type="button" class="avbtn" id="ab${i}" title="Eigenes Bild wählen" aria-label="Eigenes Bild für ${k.n} wählen"><img class="av" id="av${i}" src="${k.img}" alt=""></button><button type="button" class="avreset" id="rs${i}" title="Eigenes Bild entfernen" aria-label="Eigenes Bild für ${k.n} entfernen" hidden>×</button><input type="file" accept="image/*" id="fi${i}" hidden></div><input id="nm${i}" aria-label="Name für ${k.n}" maxlength="14"><select id="ty${i}" aria-label="Typ ${k.n}"><option value="human">Mensch</option><option value="cpu">Computer</option><option value="off">– aus –</option></select></div>`).join('');
 COL.forEach((k,i)=>{$('#nm'+i).value=saved.n?.[i]||k.n;$('#ty'+i).value=saved.t?.[i]||def[i]});
 $('#fast').checked=!!saved.f;
+
+// --- Eigenes Bild pro Figur
+// Das Bild wird im Browser auf 160x160 Pixel zugeschnitten und nur auf diesem
+// Gerät gespeichert (localStorage). Es wird nirgendwohin hochgeladen.
+const ORIG=COL.map(k=>k.img);
+function applyImg(i,src){
+  COL[i].img=src||ORIG[i];
+  $('#av'+i).src=COL[i].img;$('#rs'+i).hidden=!src;
+  els[i].forEach(e=>e.style.setProperty('--img',`url("${COL[i].img}")`));
+}
+function shrinkImage(file){
+  return new Promise((ok,fail)=>{
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=160;
+      c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);   // mittig quadratisch zuschneiden
+      URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.85))};
+    im.onerror=()=>{URL.revokeObjectURL(url);fail()};im.src=url;
+  });
+}
+COL.forEach((k,i)=>{
+  let own=null;try{own=localStorage.getItem('kbw-bild-'+i)}catch(e){}
+  if(own)applyImg(i,own);
+  $('#ab'+i).onclick=()=>$('#fi'+i).click();
+  $('#fi'+i).onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const d=await shrinkImage(f);applyImg(i,d);$('#serr').textContent='';
+      try{localStorage.setItem('kbw-bild-'+i,d)}catch(x){}}
+    catch(x){$('#serr').textContent='Dieses Bild konnte nicht geladen werden. Bitte ein JPG- oder PNG-Foto wählen.'}
+  };
+  $('#rs'+i).onclick=()=>{applyImg(i,null);try{localStorage.removeItem('kbw-bild-'+i)}catch(e){}};
+});
+
 function begin(){
   const t=COL.map((_,i)=>$('#ty'+i).value),n=COL.map((k,i)=>$('#nm'+i).value.trim()||k.n);
   if(t.filter(x=>x!=='off').length<2){$('#serr').textContent='Mindestens zwei Farben müssen mitspielen.';return}
