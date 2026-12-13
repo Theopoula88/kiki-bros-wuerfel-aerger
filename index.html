@@ -28,6 +28,8 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:70
 .avbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:50%;display:block}
 .avbtn .av{width:34px;height:34px}
 .avbtn:hover .av{box-shadow:0 0 0 3px var(--c),0 0 0 6px #fff8}
+.picbtn{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:#1d4e89;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #0b1a33;white-space:nowrap}
+.picbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b1a33}
 .avbtn::after{content:"📷";position:absolute;right:-6px;bottom:-6px;font-size:13px;line-height:1;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 3px #0005}
 .avreset{position:absolute;left:-8px;top:-8px;width:20px;height:20px;border-radius:50%;border:0;background:#d9472f;color:#fff;font-size:14px;line-height:20px;padding:0;cursor:pointer}
 .avreset[hidden]{display:none}
@@ -83,7 +85,8 @@ button,select,input{font:inherit;font-size:16px}
 .dlg{background:var(--panel);color:var(--pink);border-radius:24px;padding:24px;width:min(440px,100%);box-shadow:0 30px 60px #000a}
 .dlg h2{margin:0 0 6px;font-size:28px}
 .setup{display:grid;gap:10px;margin:16px 0}
-.su{display:grid;grid-template-columns:34px 1fr 130px;gap:10px;align-items:center}
+.su{display:grid;grid-template-columns:34px 1fr 118px auto;gap:10px;align-items:center}
+.su input::placeholder{color:#8a7a6a}
 .su input,.su select{min-height:44px;border-radius:10px;border:2px solid #0002;padding:0 10px;background:#fff;color:#222}
 label.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0}
 label.ck input{width:20px;height:20px}
@@ -172,7 +175,7 @@ label.ck input{width:20px;height:20px}
     <div class="dlg-head">
       <img src="bilder/biskoti-gefalle-ich-euch.webp" alt="Biskoti fragt: Gefalle ich euch?">
       <div><h2>Neues Spiel</h2>
-      <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler). Tippe auf einen Kopf 📷, um ein eigenes Bild zu wählen.</p></div>
+      <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler). Freiwillig: Ins Feld kannst du einen eigenen Namen schreiben, mit „📷 Bild“ ein eigenes Foto hochladen.</p></div>
     </div>
     <div class="tabs"><button type="button" id="tabLocal" class="on">📱 An diesem Gerät</button><button type="button" id="tabOnline">🌐 Online</button></div>
     <div id="paneLocal">
@@ -504,8 +507,8 @@ function over(){S.phase='over';ui();status('Spiel vorbei!');
 // --- Setup
 const def=['human','cpu','cpu','cpu'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('kbw-setup')||'{}')}catch(e){}
-$('#setup').innerHTML=COL.map((k,i)=>`<div class="su"><div class="avwrap" style="--c:${k.c}"><button type="button" class="avbtn" id="ab${i}" title="Eigenes Bild wählen" aria-label="Eigenes Bild für ${k.n} wählen"><img class="av" id="av${i}" src="${k.img}" alt=""></button><button type="button" class="avreset" id="rs${i}" title="Eigenes Bild entfernen" aria-label="Eigenes Bild für ${k.n} entfernen" hidden>×</button><input type="file" accept="image/*" id="fi${i}" hidden></div><input id="nm${i}" aria-label="Name für ${k.n}" maxlength="14"><select id="ty${i}" aria-label="Typ ${k.n}"><option value="human">Mensch</option><option value="cpu">Computer</option><option value="off">– aus –</option></select></div>`).join('');
-COL.forEach((k,i)=>{$('#nm'+i).value=saved.n?.[i]||k.n;$('#ty'+i).value=saved.t?.[i]||def[i]});
+$('#setup').innerHTML=COL.map((k,i)=>`<div class="su"><div class="avwrap" style="--c:${k.c}"><button type="button" class="avbtn" id="ab${i}" title="Eigenes Bild wählen" aria-label="Eigenes Bild für ${k.n} wählen"><img class="av" id="av${i}" src="${k.img}" alt=""></button><button type="button" class="avreset" id="rs${i}" title="Eigenes Bild entfernen" aria-label="Eigenes Bild für ${k.n} entfernen" hidden>×</button><input type="file" accept="image/*" id="fi${i}" hidden></div><input id="nm${i}" aria-label="Eigener Name für ${k.n} (freiwillig)" placeholder="✏️ ${k.n}" maxlength="14"><select id="ty${i}" aria-label="Typ ${k.n}"><option value="human">Mensch</option><option value="cpu">Computer</option><option value="off">– aus –</option></select><button type="button" class="picbtn" id="pb${i}" aria-label="Eigenes Bild für ${k.n} hochladen">📷 Bild</button></div>`).join('');
+COL.forEach((k,i)=>{const sn=saved.n?.[i]||'';$('#nm'+i).value=sn===k.n?'':sn;$('#ty'+i).value=saved.t?.[i]||def[i]});
 $('#fast').checked=!!saved.f;
 
 // --- Eigenes Bild pro Figur
@@ -529,14 +532,14 @@ function shrinkImage(file){
 COL.forEach((k,i)=>{
   let own=null;try{own=localStorage.getItem('kbw-bild-'+i)}catch(e){}
   if(own)applyImg(i,own);
-  $('#ab'+i).onclick=()=>$('#fi'+i).click();
+  $('#ab'+i).onclick=$('#pb'+i).onclick=()=>$('#fi'+i).click();
   $('#fi'+i).onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
-    try{const d=await shrinkImage(f);applyImg(i,d);$('#serr').textContent='';
+    try{const d=await shrinkImage(f);applyImg(i,d);$('#serr').textContent='';if(typeof roomUI==='function')roomUI();
       try{localStorage.setItem('kbw-bild-'+i,d)}catch(x){}}
     catch(x){$('#serr').textContent='Dieses Bild konnte nicht geladen werden. Bitte ein JPG- oder PNG-Foto wählen.'}
   };
-  $('#rs'+i).onclick=()=>{applyImg(i,null);try{localStorage.removeItem('kbw-bild-'+i)}catch(e){}};
+  $('#rs'+i).onclick=()=>{applyImg(i,null);if(room)roomUI();try{localStorage.removeItem('kbw-bild-'+i)}catch(e){}};
 });
 
 function begin(){
@@ -648,13 +651,14 @@ function roomUI(){
     room.host?'Schick den Code an deine Mitspieler. Sie tippen ihn unter „Beitreten“ ein.':'Du bist dabei! Der Gastgeber startet das Spiel.';
   $('#seats').innerHTML=room.seats.map((id,s)=>{
     const me=id===NETID,who=id?(me?'Das bist du':'gespielt von '+seatName(s,id)):'noch frei';
-    const act=room.stranger?'':me?'<span class="mine">✔ Deine Figur</span>':id?'':`<button type="button" class="take" data-s="${s}">Diese Figur nehmen</button>`;
+    const act=me?`<button type="button" class="picbtn ownpic" data-s="${s}" style="margin-left:auto">📷 Bild</button>`+(room.stranger?'':'<span class="mine" style="margin-left:8px">✔</span>'):room.stranger?'':id?'':`<button type="button" class="take" data-s="${s}">Diese Figur nehmen</button>`;
     return `<div class="seat ${me?'me':''} ${id?'taken':''}" style="--c:${COL[s].c}"><img class="av" src="${COL[s].img}" alt=""><div><b>${COL[s].n}</b><small>${esc(who)}</small></div>${act}</div>`}).join('');
   const waiting=Object.keys(room.names).filter(id=>!room.seats.includes(id)&&id!==NETID).map(id=>esc(room.names[id]||'Gast'));
   $('#waitList').textContent=waiting.length?'Noch ohne Figur: '+waiting.join(', '):'';
   $('#goOnline').hidden=$('#fillRow').hidden=!room.host||room.stranger;
 }
-$('#seats').onclick=e=>{const b=e.target.closest('.take');if(!b||!room||room.inGame)return;const s=+b.dataset.s;
+$('#seats').onclick=e=>{const op=e.target.closest('.ownpic');if(op)return $('#fi'+op.dataset.s).click();
+  const b=e.target.closest('.take');if(!b||!room||room.inGame)return;const s=+b.dataset.s;
   if(room.host){if(room.seats[s]===null){const o=room.seats.indexOf(NETID);if(o>=0)room.seats[o]=null;room.seats[s]=NETID;sendRoom()}}
   else NET.send({t:'seat',s})};
 
