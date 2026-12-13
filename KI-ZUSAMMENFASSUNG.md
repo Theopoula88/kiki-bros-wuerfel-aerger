@@ -34,6 +34,23 @@ Ein Würfel-Laufspiel (Familie der Ludo-/Pachisi-Spiele) für 2 bis 4 Spieler im
 - Rechts: Status, Würfel, Spielerliste mit Köpfen und Fortschritt („Ziel 2/4“), Protokoll, Knöpfe **Neues Spiel · Ton an/aus · Musik an/aus**.
 - **Siegerfenster** mit dem Bild „Joti, Kiki und Mick beim Essen“, dem Text „Geschafft – jetzt erst mal was essen! 🍝“ und der Platzierung.
 
+## 3b. Online spielen
+
+- Startfenster hat zwei Reiter: **„📱 An diesem Gerät“** und **„🌐 Online“**.
+- **Raum erstellen**: Es entsteht ein 5-stelliger Raumcode (ohne verwechselbare Zeichen wie 0/O, 1/I), der groß angezeigt wird, plus Knopf „📤 Einladung teilen“ (Link `?raum=CODE`). **Beitreten**: Code eintippen.
+- **Niemand wird automatisch auf eine Figur gesetzt.** Jede Figur hat einen eigenen Knopf **„Diese Figur nehmen“**. Gestartet werden kann erst, wenn alle eine Figur gewählt haben. Freie Plätze: Computer (abwählbar).
+- **Mit Fremden spielen**: Wartebereich; wer am längsten wartet, wird Gastgeber und lädt bis zu 3 andere ein; Start automatisch, freie Plätze übernimmt der Computer. Hier gibt es **keine Namen** (nur Joti/Mick/Kiki/Biskoti), **keinen Chat, keine Fotos**.
+- **Technik**: Supabase Realtime (Broadcast + Presence), **keine Datenbanktabellen**. Ein Gerät ist **Gastgeber**: nur er würfelt und steuert die Computer-Figuren und sendet jeden Wurf (mit Spielstand-Schnappschuss) und jeden Zug; die anderen Geräte spielen genau dasselbe nach. Gäste senden nur „würfeln“-/„ziehen“-Wünsche. Passt der Spielstand nicht, übernimmt der Gast den Schnappschuss.
+- Verlässt ein Gast das Spiel, übernimmt der Computer seine Figur. Verlässt der Gastgeber, sehen die anderen „Der Gastgeber hat das Spiel verlassen“.
+- Eigene Fotos werden **nie** übertragen – jedes Gerät zeigt seine eigenen Bilder.
+- Zugang in `online-config.js` (`url` + **öffentlicher** Publishable/anon Key). Der geheime Secret/service_role Key gehört niemals in den Code.
+- Testmodus ohne Internet: auf localhost mit `?testonline` spielen mehrere Browser-Tabs über BroadcastChannel miteinander.
+
+## 3c. Kiki-Reaktionen und Lautstärke
+
+- Kiki-Köpfe aus dem Bild „Kiki erklärt Pico die KI“: bei einer **6** zwinkert Kiki (`kiki-zwinkert.png`), Figur **im Ziel** → `kiki-freut-sich.png`, **Sieg** → `kiki-lacht.png`; erscheinen kurz oben rechts am Würfelfeld.
+- Zwei Regler: **🔊 Klänge** und **🎵 Musik** (getrennte Lautstärke, auf dem Gerät gespeichert).
+
 ## 4. Computer-Gegner
 
 Bewertet jeden möglichen Zug mit Punkten: Rauswerfen (sehr hoch), Herauskommen, ins Ziel ziehen, Weiterkommen. Er meidet Felder, auf denen er selbst rausgeworfen werden könnte, und rettet bedrohte Steine. Dazu kommt ein kleiner Zufallsanteil.
@@ -61,7 +78,10 @@ Bewertet jeden möglichen Zug mit Punkten: Rauswerfen (sehr hoch), Herauskommen,
 - `bilder/joti.png`, `mick.png`, `kiki.png`, `boskoti.png`: runde Köpfe (Biskoti heißt intern `boskoti.png`)
 - `bilder/biskoti-gefalle-ich-euch.webp`: Startfenster
 - `bilder/familie-essen.webp`: Siegerfenster
-- Läuft komplett im Browser, offline-fähig, keine Anmeldung, keine Datenbank, keine API-Schlüssel
+- `bilder/kiki-zwinkert.png`, `kiki-freut-sich.png`, `kiki-lacht.png`: Reaktionen
+- `online-config.js`: Supabase-Zugang (nur öffentlicher Schlüssel)
+- `datenschutz.html`: Datenschutzerklärung mit Platzhaltern
+- Läuft im Browser; offline spielbar. Nur der Online-Modus nutzt Supabase. Keine Anmeldung, keine Datenbanktabellen
 - Basis war das Spiel „Ärgere dich nicht.html“ der Projektinhaberin, umgebaut auf das kiki.bros.bot-Thema
 
 ## 8. Mögliche nächste Schritte

@@ -107,6 +107,34 @@ label.ck input{width:20px;height:20px}
 @keyframes dust{0%,35%{opacity:0;transform:scale(.4)}50%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
 .shake{animation:shake .4s}
 @keyframes shake{25%{translate:-6px 2px}50%{translate:5px -3px}75%{translate:-3px 1px}}
+.rcard{position:relative}
+.react{position:absolute;right:10px;top:46px;width:86px;height:86px;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 16px #0006;z-index:5;pointer-events:none;animation:pop 1.7s ease forwards}
+.react[hidden]{display:none}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg);opacity:0}15%{transform:scale(1.15) rotate(6deg);opacity:1}25%,80%{transform:scale(1) rotate(0)}100%{transform:scale(.6);opacity:0}}
+.vol{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.vol{grid-template-columns:92px 1fr;align-items:center}
+.vol input{width:100%;accent-color:#1d4e89}
+.dlg{max-height:calc(100vh - 32px);overflow:auto}
+.dlg [hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:14px 0 4px}
+.tabs button{flex:1;min-height:42px;border-radius:12px;border:2px solid #1d4e89;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:#1d4e89;color:#fff}
+.on-pane{display:grid;gap:10px;margin-top:12px}
+.on-pane input[type=text]{min-height:44px;border-radius:10px;border:2px solid #0002;padding:0 10px;background:#fff;color:#222;width:100%;box-sizing:border-box}
+.fld{display:grid;gap:4px;font-size:14px}
+.joinrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.joinrow input{text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+.joinrow .btn{width:auto;padding:0 16px;font-size:16px}
+.btn.blue{background:#1d4e89;box-shadow:0 4px 0 #0b1a33}
+.btn.plain{background:transparent;color:inherit;box-shadow:none;border:2px solid #0003;font-size:15px;min-height:42px}
+.code{font:800 40px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-align:center;padding:14px;border-radius:14px;background:#1d4e8922;user-select:all}
+.seats{display:grid;gap:6px}
+.seat{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;border:2px dashed #0003;background:transparent;color:inherit;text-align:left;cursor:pointer;min-height:46px}
+.seat:disabled{cursor:default;border-style:solid}
+.seat.me{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c)}
+.seat{cursor:default}.seat.taken{border-style:solid}.seat div{display:grid;line-height:1.2}.seat small{color:var(--muted)}
+.take{margin-left:auto;min-height:38px;padding:0 12px;border:0;border-radius:10px;background:#1d4e89;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #0b1a33}
+.mine{margin-left:auto;font-weight:700;font-size:14px;color:var(--c)}
 @media(max-width:600px){.side{width:92vw}.tray{height:130px}}
 @media(prefers-reduced-motion:reduce){.toss,.pc.mv,.pc.hop{animation:none}.cube{transition-duration:.2s}}
 </style>
@@ -124,7 +152,8 @@ label.ck input{width:20px;height:20px}
     <div id="board"><svg viewBox="0 0 11 11" id="lines"></svg><div class="mid"></div></div>
   </div>
   <div class="side">
-    <div class="card">
+    <div class="card rcard">
+      <img class="react" id="react" alt="" hidden>
       <div class="status"><span class="dot" id="sdot"></span><span id="stxt">Neues Spiel einrichten</span></div>
       <div class="tray" id="tray" title="Würfeln (Leertaste)"><div id="toss"><div class="cube" id="cube"></div></div></div>
       <button class="btn" id="roll">Würfeln</button>
@@ -133,6 +162,7 @@ label.ck input{width:20px;height:20px}
     <div class="card"><div class="pl" id="plist"></div></div>
     <div class="card"><ol class="log" id="log" reversed></ol>
       <div class="row" style="margin-top:12px"><button class="btn" id="newg">Neues Spiel</button><button class="btn" id="snd">Ton: an</button><button class="btn" id="mus">Musik: aus</button></div>
+      <div class="vol"><label for="vfx">🔊 Klänge</label><input type="range" id="vfx" min="0" max="100"><label for="vmus">🎵 Musik</label><input type="range" id="vmus" min="0" max="100"></div>
     </div>
   </div>
 </div>
@@ -144,16 +174,46 @@ label.ck input{width:20px;height:20px}
       <div><h2>Neues Spiel</h2>
       <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler). Tippe auf einen Kopf 📷, um ein eigenes Bild zu wählen.</p></div>
     </div>
-    <div class="setup" id="setup"></div>
-    <label class="ck"><input type="checkbox" id="fast"> Computer zieht schnell</label>
-    <button class="btn" id="startBtn" style="margin-top:12px">Los geht's!</button>
-    <p class="hint" id="serr"></p>
+    <div class="tabs"><button type="button" id="tabLocal" class="on">📱 An diesem Gerät</button><button type="button" id="tabOnline">🌐 Online</button></div>
+    <div id="paneLocal">
+      <div class="setup" id="setup"></div>
+      <label class="ck"><input type="checkbox" id="fast"> Computer zieht schnell</label>
+      <button class="btn" id="startBtn" style="margin-top:12px">Los geht's!</button>
+      <p class="hint" id="serr"></p>
+    </div>
+    <div id="paneOnline" hidden>
+      <div id="onMenu" class="on-pane">
+        <label class="fld">Dein Vorname (sehen nur Familie &amp; Freunde)<input type="text" id="myName" maxlength="14" autocomplete="off"></label>
+        <button class="btn" id="mkRoom">🏠 Raum erstellen</button>
+        <div class="joinrow"><input type="text" id="codeIn" placeholder="Raumcode" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Raumcode"><button class="btn blue" id="joinBtn">🔑 Beitreten</button></div>
+        <button class="btn blue" id="strBtn">🌍 Mit Fremden spielen</button>
+        <p class="hint" style="margin:0">🛡️ Mit Fremden: kein Chat, keine Namen, keine Fotos – alle spielen als Joti, Mick, Kiki und Biskoti. Eigene Fotos bleiben immer nur auf deinem Gerät.</p>
+      </div>
+      <div id="onRoom" class="on-pane" hidden>
+        <p class="hint" id="roomInfo" style="margin:0"></p>
+        <div class="code" id="roomCode"></div>
+        <button class="btn plain" id="shareRoom">📤 Einladung teilen</button>
+        <div class="seats" id="seats"></div>
+        <p class="hint" id="waitList" style="margin:0"></p>
+        <label class="ck" id="fillRow"><input type="checkbox" id="fillCpu" checked> Freie Plätze spielt der Computer</label>
+        <button class="btn" id="goOnline">Los geht's!</button>
+        <button class="btn plain" id="leaveRoom">Raum verlassen</button>
+      </div>
+      <div id="onSearch" class="on-pane" hidden>
+        <p id="searchInfo" style="margin:0;font-weight:700">Suche Mitspieler …</p>
+        <p class="hint" style="margin:0">Sobald jemand da ist, geht es automatisch los. Freie Plätze übernimmt der Computer.</p>
+        <button class="btn plain" id="stopSearch">Abbrechen</button>
+      </div>
+      <p class="hint" id="onErr" role="status"></p>
+      <p class="hint" style="font-size:12px">Online werden nur die Spielzüge über den Dienst Supabase übertragen. <a href="datenschutz.html" target="_blank" style="color:inherit">Datenschutz</a></p>
+    </div>
   </div>
 </div>
 <div class="ov" id="endOv" hidden>
   <div class="dlg"><img class="dlg-img" src="bilder/familie-essen.webp" alt="Joti, Kiki und Mick beim Essen"><h2 id="endT">Spiel vorbei</h2><p class="hint" style="margin:0 0 8px">Geschafft – jetzt erst mal was essen! 🍝</p><ol class="rank" id="endL"></ol><button class="btn" id="again">Nochmal spielen</button></div>
 </div>
 
+<script src="online-config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -170,7 +230,7 @@ const board=$('#board'),cube=$('#cube');
 const pct=v=>((v+.5)/11*100)+'%';
 const setXY=(el,[c,r])=>{el.style.left=pct(c);el.style.top=pct(r)};
 const tint=(el,i)=>{el.style.setProperty('--c',COL[i].c);el.style.setProperty('--d',COL[i].d)};
-let S=null,sound=true,rx=0,ry=0,actx=null;
+let S=null,NET=null,sound=true,rx=0,ry=0,actx=null;
 const els=[[],[],[],[]];
 
 // --- Brett aufbauen
@@ -223,7 +283,8 @@ async function animateDice(v){
 // Rausch-Anschlag wird immer wieder durch eine Schleife geschickt – so entsteht
 // ein gezupfter Ton. Für den typischen Bouzouki-Klang: hell und metallisch,
 // doppelt bespannt (zwei leicht verstimmte Saiten + Oktavsaite) und mit Tremolo.
-let bus=null;const bzCache={};
+let bus=null,fxBus=null,musBus=null;const bzCache={};
+const VOL={fx:.8,mus:.5};try{Object.assign(VOL,JSON.parse(localStorage.getItem('kbw-vol')||'{}'))}catch(e){}
 function audio(){
   if(actx)return actx;actx=new AudioContext();
   const out=actx.createGain();out.gain.value=.5;out.connect(actx.destination);
@@ -235,6 +296,8 @@ function audio(){
   const body=actx.createBiquadFilter();body.type='highpass';body.frequency.value=140;
   const shine=actx.createBiquadFilter();shine.type='peaking';shine.frequency.value=2600;shine.Q.value=1.2;shine.gain.value=6;
   bus=actx.createGain();bus.connect(body).connect(shine);shine.connect(out);shine.connect(dl);
+  fxBus=actx.createGain();fxBus.gain.value=VOL.fx;fxBus.connect(bus);     // Lautstärke Klänge
+  musBus=actx.createGain();musBus.gain.value=VOL.mus;musBus.connect(bus); // Lautstärke Musik
   return actx;
 }
 function bzBuf(f){
@@ -250,15 +313,15 @@ const NOTE=m=>440*2**((m-69)/12);
 const HJ=[0,1,4,5,7,8,10];
 const deg=(d,base=62)=>base+HJ[((d%7)+7)%7]+12*Math.floor(d/7);
 // Ein Ton = zwei leicht verstimmte Saiten + leise Oktavsaite
-function pluck(m,at=0,g=.4){
+function pluck(m,at=0,g=.4,dst=fxBus){
   const t=actx.currentTime+at;
   for(const [mm,gg,det] of [[m,1,1],[m,.8,1.0025],[m+12,.35,1]]){
     const s=actx.createBufferSource(),v=actx.createGain();
-    s.buffer=bzBuf(NOTE(mm)*det);v.gain.value=g*gg;s.connect(v).connect(bus);s.start(t);
+    s.buffer=bzBuf(NOTE(mm)*det);v.gain.value=g*gg;s.connect(v).connect(dst);s.start(t);
   }
 }
 // Tremolo: schnelles Hin-und-Her-Zupfen, das Markenzeichen der Bouzouki
-function trem(m,at=0,dur=.5,g=.3){for(let k=0;k*.055<dur;k++)pluck(m,at+k*.055,g*(k%2?.7:1)*Math.max(.3,1-k*.04))}
+function trem(m,at=0,dur=.5,g=.3,dst=fxBus){for(let k=0;k*.055<dur;k++)pluck(m,at+k*.055,g*(k%2?.7:1)*Math.max(.3,1-k*.04),dst)}
 
 let stepN=0;
 function sfx(type,x){
@@ -288,13 +351,13 @@ function musTick(){
   const spb=60/104/2;                                   // Achtelnoten bei 104 Schlägen pro Minute
   while(musNext<actx.currentTime+.25){
     const b=musBeat%16,at=Math.max(0,musNext-actx.currentTime);
-    if(b%4===0)pluck(b%8===0?38:45,at,.22);             // Bass: D und A im Wechsel
-    if(b%4===2)pluck(b%8===2?50:57,at,.1);              // Nachschlag
-    if(b===14)trem(deg(musDeg),at,spb*2*.9,.12);        // Phrasenende mit Tremolo
+    if(b%4===0)pluck(b%8===0?38:45,at,.22,musBus);             // Bass: D und A im Wechsel
+    if(b%4===2)pluck(b%8===2?50:57,at,.1,musBus);              // Nachschlag
+    if(b===14)trem(deg(musDeg),at,spb*2*.9,.12,musBus);        // Phrasenende mit Tremolo
     else if(b!==15&&Math.random()<.85){
       if(b===0)musDeg=7+[0,2,4][Math.floor(Math.random()*3)];
       else musDeg=Math.max(5,Math.min(14,musDeg+[-1,-1,1,1,2,-2,0][Math.floor(Math.random()*7)]));
-      pluck(deg(musDeg),at,.13);
+      pluck(deg(musDeg),at,.13,musBus);
     }
     musNext+=spb;musBeat++;
   }
@@ -320,6 +383,10 @@ async function battleScene(a,v){
   await sleep(S.fast?400:700);sfx('hit');board.classList.add('shake');
   await sleep(S.fast?700:1300);battle.hidden=true;board.classList.remove('shake');
 }
+
+// --- Kiki reagiert (Bilder aus „Kiki erklärt Pico die KI“)
+const REACT={sechs:['bilder/kiki-zwinkert.png','Kiki zwinkert'],ziel:['bilder/kiki-freut-sich.png','Kiki freut sich'],sieg:['bilder/kiki-lacht.png','Kiki lacht']};
+function react(k){const r=$('#react');r.src=REACT[k][0];r.alt=REACT[k][1];r.hidden=true;void r.offsetWidth;r.hidden=false;clearTimeout(react.t);react.t=setTimeout(()=>r.hidden=true,1700)}
 
 // --- Regeln
 const cellOf=(p,rel,i)=>rel<0?BASE[p][i]:rel<40?PATH[(START[p]+rel)%40]:HOME[p][rel-40];
@@ -364,47 +431,53 @@ function aiPick(p,moves){
 // --- Ablauf
 const P=()=>S.players[S.cur];
 const isHuman=()=>P().type==='human';
+const isGuest=()=>!!(NET&&!NET.host);                          // online, aber nicht Gastgeber
+const canAct=()=>isHuman()&&(!NET||P().owner===NET.me);        // darf ICH gerade würfeln/ziehen?
 function log(t){const li=document.createElement('li');li.textContent=t;$('#log').prepend(li);while($('#log').children.length>40)$('#log').lastChild.remove()}
 function status(t){$('#stxt').textContent=t}
 function ui(){
   const p=S.cur;tint($('#sdot'),p);$('#tray').style.setProperty('--pc',COL[p].c);
   areas.forEach((a,k)=>a.classList.toggle('on',k===p&&S.phase!=='over'));
-  $('#roll').disabled=!(S.phase==='roll'&&isHuman());
-  const mv=S.phase==='move'&&isHuman()?S.moves:[];
+  $('#roll').disabled=!(S.phase==='roll'&&canAct());
+  const mv=S.phase==='move'&&canAct()?S.moves:[];
   for(let q=0;q<4;q++)for(let i=0;i<4;i++)els[q][i].classList.toggle('mv',q===p&&mv.some(m=>m.i===i));
-  $('#plist').innerHTML=S.players.map((x,q)=>x.type==='off'?'':`<div class="pr ${q===p?'cur':''}" style="--c:${COL[q].c};--d:${COL[q].d}"><img class="av" src="${COL[q].img}" alt=""><span>${esc(x.name)} ${x.type==='cpu'?'🤖':''}</span><span>${x.done?'Platz '+(S.rank.indexOf(q)+1):'Ziel '+x.pcs.filter(r=>r>=40).length+'/4'}</span></div>`).join('');
+  $('#plist').innerHTML=S.players.map((x,q)=>x.type==='off'?'':`<div class="pr ${q===p?'cur':''}" style="--c:${COL[q].c};--d:${COL[q].d}"><img class="av" src="${COL[q].img}" alt=""><span>${esc(x.name)}${NET&&x.owner===NET.me?' (du)':''} ${x.type==='cpu'?'🤖':''}</span><span>${x.done?'Platz '+(S.rank.indexOf(q)+1):'Ziel '+x.pcs.filter(r=>r>=40).length+'/4'}</span></div>`).join('');
 }
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function placeAll(){for(let p=0;p<4;p++)for(let i=0;i<4;i++){const e=els[p][i];e.classList.toggle('off',S.players[p].type==='off');setXY(e,cellOf(p,S.players[p].pcs[i],i))}}
 
 async function startTurn(){
   S.tries=stuck(S.cur)?3:1;S.phase='roll';
-  status(`${P().name} ist dran – ${isHuman()?'würfeln!':'denkt nach …'}${S.tries===3?' (3 Versuche)':''}`);ui();
-  if(!isHuman()){await sleep(S.fast?250:700);roll()}
+  status(`${P().name} ist dran – ${canAct()?'würfeln!':isHuman()?'würfelt gleich …':'denkt nach …'}${S.tries===3?' (3 Versuche)':''}`);ui();
+  if(!isHuman()&&!isGuest()){const g=S.game;await sleep(S.fast?250:700);if(g===S.game)roll()}
 }
-async function roll(){
+async function roll(forced){
   if(!S||S.phase!=='roll')return;
+  if(isGuest()&&forced==null){if(canAct())NET.send({t:'req-roll'});return}   // Gast: Gastgeber würfelt
+  const d=forced??(1+Math.floor(Math.random()*6)),g=S.game;
+  if(NET&&NET.host)NET.send({t:'roll',d,st:snap()});
   S.phase='rolling';ui();ghost.style.display='none';
-  const d=1+Math.floor(Math.random()*6),g=S.game;
   await animateDice(d);if(g!==S.game)return;
-  S.dice=d;const moves=legal(S.cur,d);S.moves=moves;
+  S.dice=d;const moves=legal(S.cur,d);S.moves=moves;if(d===6)react('sechs');
   if(!moves.length){
     S.tries--;
     if(d===6||S.tries>0){S.tries=Math.max(S.tries,1);S.phase='roll';
       status(`${P().name} würfelt ${d} – ${d===6?'nochmal!':'noch '+S.tries+' Versuch'+(S.tries>1?'e':'')}`);ui();
-      if(!isHuman()){await sleep(S.fast?250:650);roll()}return}
+      if(!isHuman()&&!isGuest()){await sleep(S.fast?250:650);if(g===S.game)roll()}return}
     status(`${P().name} würfelt ${d} – kein Zug möglich`);log(`${P().name}: ${d}, kein Zug`);ui();
     await sleep(S.fast?400:900);if(g===S.game)next();return;
   }
-  S.phase='move';status(`${P().name} würfelt ${d}${isHuman()&&moves.length>1?' – wähle eine Figur':''}`);ui();
-  if(!isHuman()){await sleep(S.fast?200:500);return move(aiPick(S.cur,moves))}
-  if(moves.length===1||moves.every(m=>m.from<0)){await sleep(450);move(moves[0])}
+  S.phase='move';status(`${P().name} würfelt ${d}${canAct()&&moves.length>1?' – wähle eine Figur':''}`);ui();
+  if(isGuest())return;                                         // Gast: Zug kommt vom Gastgeber
+  if(!isHuman()){await sleep(S.fast?200:500);if(g===S.game&&S.phase==='move')move(aiPick(S.cur,moves));return}
+  if(moves.length===1||moves.every(m=>m.from<0)){await sleep(450);if(g===S.game&&S.phase==='move')move(moves[0])}
 }
-function pick(p,i){if(S&&S.phase==='move'&&p===S.cur&&isHuman()){const m=S.moves.find(x=>x.i===i);if(m)move(m)}}
-function preview(p,i){if(!(S&&S.phase==='move'&&p===S.cur&&isHuman()))return;const m=S.moves.find(x=>x.i===i);if(!m)return;setXY(ghost,cellOf(p,m.to,i));ghost.style.display='block'}
+function pick(p,i){if(S&&S.phase==='move'&&p===S.cur&&canAct()){const m=S.moves.find(x=>x.i===i);if(!m)return;if(isGuest())NET.send({t:'req-move',i});else move(m)}}
+function preview(p,i){if(!(S&&S.phase==='move'&&p===S.cur&&canAct()))return;const m=S.moves.find(x=>x.i===i);if(!m)return;setXY(ghost,cellOf(p,m.to,i));ghost.style.display='block'}
 
 async function move(m){
   if(S.phase!=='move')return;S.phase='anim';ghost.style.display='none';ui();
+  if(NET&&NET.host)NET.send({t:'move',i:m.i});
   const p=S.cur,pl=P(),r=pl.pcs,e=els[p][m.i],g=S.game,ms=S.fast?90:170;
   e.classList.add('top');
   const hop=()=>{e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')};
@@ -415,11 +488,11 @@ async function move(m){
     await battleScene(p,v.p);if(g!==S.game)return;
     S.players[v.p].pcs[v.i]=-1;const ve=els[v.p][v.i];ve.classList.add('top');setXY(ve,BASE[v.p][v.i]);
     log(`⚔️ ${pl.name} wirft ${S.players[v.p].name} raus! Ab nach Hause!`);status(`${S.players[v.p].name} muss zurück ins Haus.`);await sleep(400);ve.classList.remove('top')}
-  if(m.to>=40&&m.from<40){sfx('home');log(`${pl.name} ist mit einer Figur im Ziel`)}
-  if(!pl.done&&r.every(x=>x>=40)){pl.done=true;S.rank.push(p);sfx('win');log(`🏆 ${pl.name} ist fertig – Platz ${S.rank.length}`)}
+  if(m.to>=40&&m.from<40){sfx('home');react('ziel');log(`${pl.name} ist mit einer Figur im Ziel`)}
+  if(!pl.done&&r.every(x=>x>=40)){pl.done=true;S.rank.push(p);sfx('win');react('sieg');log(`🏆 ${pl.name} ist fertig – Platz ${S.rank.length}`)}
   const left=active().filter(q=>!S.players[q].done);
   if(left.length<=1||(S.stopFirst&&S.rank.length)){left.forEach(q=>S.rank.includes(q)||S.rank.push(q));return over()}
-  if(S.dice===6&&!pl.done){S.phase='roll';S.tries=1;status(`${pl.name} hat eine 6 – nochmal würfeln!`);ui();if(!isHuman()){await sleep(S.fast?250:650);roll()}return}
+  if(S.dice===6&&!pl.done){S.phase='roll';S.tries=1;status(`${pl.name} hat eine 6 – nochmal würfeln!`);ui();if(!isHuman()&&!isGuest()){await sleep(S.fast?250:650);if(g===S.game)roll()}return}
   next();
 }
 function next(){do S.cur=(S.cur+1)%4;while(S.players[S.cur].type==='off'||S.players[S.cur].done);startTurn()}
@@ -471,16 +544,273 @@ function begin(){
   if(t.filter(x=>x!=='off').length<2){$('#serr').textContent='Mindestens zwei Farben müssen mitspielen.';return}
   $('#serr').textContent='';
   try{localStorage.setItem('kbw-setup',JSON.stringify({t,n,f:$('#fast').checked}))}catch(e){}
-  S={game:(S?.game||0)+1,players:t.map((type,i)=>({type,name:n[i],pcs:[-1,-1,-1,-1],done:false})),cur:t.findIndex(x=>x!=='off'),rank:[],fast:$('#fast').checked,phase:'idle'};
-  $('#log').innerHTML='';log('Neues Spiel – viel Glück!');
+  startGame({players:t.map((type,i)=>({type,name:n[i]})),fast:$('#fast').checked});
+}
+function startGame(cfg){
+  Q.length=0;
+  S={game:(S?.game||0)+1,players:cfg.players.map(x=>({type:x.type,name:x.name,owner:x.owner||null,pcs:[-1,-1,-1,-1],done:false})),cur:cfg.players.findIndex(x=>x.type!=='off'),rank:[],fast:!!cfg.fast,phase:'idle'};
+  $('#log').innerHTML='';log(NET?'Online-Spiel – viel Glück!':'Neues Spiel – viel Glück!');
   $('#setupOv').hidden=true;$('#endOv').hidden=true;placeAll();startTurn();
 }
 $('#startBtn').onclick=begin;
-$('#newg').onclick=$('#again').onclick=()=>{if(S)S.game++,S.phase='idle';$('#endOv').hidden=true;$('#setupOv').hidden=false};
-$('#roll').onclick=$('#tray').onclick=()=>{if(S&&isHuman())roll()};
+$('#newg').onclick=$('#again').onclick=()=>{
+  $('#endOv').hidden=true;
+  const stop=()=>{if(S){S.game++;S.phase='idle';battle.hidden=true}};
+  if(!NET){stop();return openSetup('local')}
+  if(NET.host){stop();room.inGame=false;NET.send({t:'lobby'});openSetup('online');showOnline('room');return roomUI()}
+  if(S&&S.phase!=='over'){stop();leaveOnline();return openSetup('online')}   // Gast verlässt laufendes Spiel
+  openSetup('online');showOnline('room');roomUI();
+};
+$('#roll').onclick=$('#tray').onclick=()=>{if(S&&canAct())roll()};
 $('#snd').onclick=()=>{sound=!sound;$('#snd').textContent='Ton: '+(sound?'an':'aus')};
 $('#mus').onclick=()=>{const on=toggleMusic();$('#mus').textContent='Musik: '+(on?'an':'aus')};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#setupOv').hidden&&S&&isHuman()&&S.phase==='roll'){e.preventDefault();roll()}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('#setupOv').hidden&&S&&canAct()&&S.phase==='roll'){e.preventDefault();roll()}});
+
+// =====================================================================
+// --- Lautstärke (Klänge und Musik getrennt, wird auf dem Gerät gemerkt)
+$('#vfx').value=Math.round(VOL.fx*100);$('#vmus').value=Math.round(VOL.mus*100);
+const saveVol=()=>{try{localStorage.setItem('kbw-vol',JSON.stringify(VOL))}catch(e){}};
+$('#vfx').oninput=e=>{VOL.fx=e.target.value/100;if(fxBus)fxBus.gain.value=VOL.fx;saveVol()};
+$('#vfx').onchange=()=>sfx('out');                       // kurzer Probeton
+$('#vmus').oninput=e=>{VOL.mus=e.target.value/100;if(musBus)musBus.gain.value=VOL.mus;saveVol()};
+
+// =====================================================================
+// --- Online spielen
+// So funktioniert es: Ein Gerät ist der „Gastgeber“. Nur der Gastgeber würfelt
+// (Zufall) und lässt die Computer-Figuren ziehen. Jeden Wurf und jeden Zug
+// schickt er an alle anderen – deren Geräte spielen genau dasselbe nach.
+// Gäste schicken nur „ich möchte würfeln“ bzw. „ich ziehe diese Figur“.
+// Übertragen werden nur Spielzüge (bei Familie & Freunden zusätzlich der
+// Vorname) – niemals Fotos, kein Chat.
+const CFG=window.ONLINE_CONFIG||{};
+const LOCALTEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('testonline');
+const NETID=Math.random().toString(36).slice(2,10);   // zufällige Kennung dieses Geräts, nur für diese Sitzung
+let sb=null;
+async function loadSupabase(){
+  if(sb)return sb;
+  if(!CFG.url||!CFG.key)throw new Error('noconfig');
+  if(!window.supabase)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=ok;s.onerror=()=>no(new Error('noload'));document.head.appendChild(s)});
+  sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false}});
+  return sb;
+}
+// Ein „Kanal“ ist ein Raum: Nachrichten gehen an alle darin, und man sieht, wer gerade da ist.
+async function openChan(name,onMsg,onMembers){
+  if(LOCALTEST)return openLocalChan(name,onMsg,onMembers);
+  const client=await loadSupabase();
+  const ch=client.channel('kbwa1-'+name,{config:{broadcast:{self:false},presence:{key:NETID}}});
+  ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload));
+  ch.on('presence',{event:'sync'},()=>onMembers(Object.entries(ch.presenceState()).map(([id,a])=>({id,t:a[0]?.t||0}))));
+  await new Promise((ok,no)=>{const to=setTimeout(()=>no(new Error('timeout')),10000);
+    ch.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(to);ok()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(to);no(new Error(s))}})});
+  await ch.track({t:Date.now()});
+  return{send:p=>ch.send({type:'broadcast',event:'m',payload:{...p,from:NETID}}),close:()=>client.removeChannel(ch)};
+}
+// Nur zum Testen auf dem eigenen Rechner (Adresse mit ?testonline): Browser-Tabs spielen ohne Internet miteinander.
+function openLocalChan(name,onMsg,onMembers){
+  const bc=new BroadcastChannel('kbwa1-'+name),mem=new Map(),t0=Date.now();
+  const sync=()=>{const n=Date.now();for(const [k,v] of mem)if(k!==NETID&&n-v.seen>3500)mem.delete(k);onMembers([...mem].map(([id,v])=>({id,t:v.t})))};
+  mem.set(NETID,{t:t0,seen:Date.now()});
+  bc.onmessage=({data})=>{
+    if(data.k==='hb'){const had=mem.has(data.id);mem.set(data.id,{t:data.t,seen:Date.now()});if(!had){sync();bc.postMessage({k:'hb',id:NETID,t:t0})}}
+    else if(data.k==='bye'){mem.delete(data.id);sync()}
+    else if(data.k==='m')onMsg(data.p);
+  };
+  const hb=setInterval(()=>{bc.postMessage({k:'hb',id:NETID,t:t0});sync()},1000);
+  bc.postMessage({k:'hb',id:NETID,t:t0});setTimeout(sync,50);
+  return Promise.resolve({send:p=>bc.postMessage({k:'m',p:{...p,from:NETID}}),close:()=>{clearInterval(hb);bc.postMessage({k:'bye',id:NETID});bc.close()}});
+}
+
+const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';               // ohne 0/O und 1/I – leichter abzutippen
+const newCode=()=>[...Array(5)].map(()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
+let room=null;
+const onErr=t=>{$('#onErr').textContent=t||''};
+function showOnline(v){$('#onMenu').hidden=v!=='menu';$('#onRoom').hidden=v!=='room';$('#onSearch').hidden=v!=='search'}
+function setTab(t){$('#tabLocal').classList.toggle('on',t==='local');$('#tabOnline').classList.toggle('on',t==='online');$('#paneLocal').hidden=t!=='local';$('#paneOnline').hidden=t!=='online'}
+function openSetup(t){$('#setupOv').hidden=false;setTab(t)}
+const myName=()=>$('#myName').value.trim().slice(0,14);
+function netFail(e){NET=null;room=null;showOnline('menu');
+  onErr(e&&e.message==='noconfig'?'Online ist noch nicht eingerichtet: Der Supabase-Zugang fehlt in online-config.js.':
+        e&&e.message==='noload'?'Keine Internetverbindung?':'Die Verbindung hat nicht geklappt. Bitte nochmal versuchen.')}
+function leaveOnline(){
+  stopSearch();
+  if(NET){const n=NET;try{n.send({t:'bye'})}catch(e){}setTimeout(()=>{try{n.ch&&n.ch.close()}catch(e){}},300)}
+  NET=null;room=null;Q.length=0;showOnline('menu');
+}
+function seatName(s,id){return room.stranger?COL[s].n:(room.names[id]||'Gast')}
+// Jede Figur hat einen eigenen Knopf. Niemand wird automatisch auf eine Figur gesetzt.
+function roomUI(){
+  if(!room)return;
+  const mine=room.seats.indexOf(NETID);
+  $('#roomCode').textContent=room.code;$('#roomCode').hidden=room.stranger;$('#shareRoom').hidden=room.stranger||!room.host;
+  $('#roomInfo').textContent=room.stranger?'Mitspieler gefunden – gleich geht es los …':
+    !room.host&&!room.hostId?'Verbinde mit dem Raum …':
+    mine<0?'Wähle deine Figur: Tippe bei einer freien Figur auf „Diese Figur nehmen“.':
+    room.host?'Schick den Code an deine Mitspieler. Sie tippen ihn unter „Beitreten“ ein.':'Du bist dabei! Der Gastgeber startet das Spiel.';
+  $('#seats').innerHTML=room.seats.map((id,s)=>{
+    const me=id===NETID,who=id?(me?'Das bist du':'gespielt von '+seatName(s,id)):'noch frei';
+    const act=room.stranger?'':me?'<span class="mine">✔ Deine Figur</span>':id?'':`<button type="button" class="take" data-s="${s}">Diese Figur nehmen</button>`;
+    return `<div class="seat ${me?'me':''} ${id?'taken':''}" style="--c:${COL[s].c}"><img class="av" src="${COL[s].img}" alt=""><div><b>${COL[s].n}</b><small>${esc(who)}</small></div>${act}</div>`}).join('');
+  const waiting=Object.keys(room.names).filter(id=>!room.seats.includes(id)&&id!==NETID).map(id=>esc(room.names[id]||'Gast'));
+  $('#waitList').textContent=waiting.length?'Noch ohne Figur: '+waiting.join(', '):'';
+  $('#goOnline').hidden=$('#fillRow').hidden=!room.host||room.stranger;
+}
+$('#seats').onclick=e=>{const b=e.target.closest('.take');if(!b||!room||room.inGame)return;const s=+b.dataset.s;
+  if(room.host){if(room.seats[s]===null){const o=room.seats.indexOf(NETID);if(o>=0)room.seats[o]=null;room.seats[s]=NETID;sendRoom()}}
+  else NET.send({t:'seat',s})};
+
+// ---- Gastgeber
+async function createRoom(stranger,expect){
+  onErr();
+  room={code:newCode(),host:true,stranger,seats:stranger?[NETID,null,null,null]:[null,null,null,null],names:{[NETID]:stranger?'':myName()},inGame:false,expect:expect||null};
+  NET={host:true,me:NETID,ch:null,send:()=>{}};
+  try{const ch=await openChan('room-'+room.code,hostMsg,hostMembers);if(!NET)return ch.close();NET.ch=ch;NET.send=p=>ch.send(p)}
+  catch(e){return netFail(e)}
+  showOnline('room');roomUI();
+  if(stranger)strangerAutoStart();
+}
+function sendRoom(){NET.send({t:'room',seats:room.seats,names:room.names,stranger:room.stranger});roomUI()}
+function hostMsg(m){
+  if(!room||!NET||!NET.host)return;
+  if(m.t==='hello'){
+    const refuse=()=>NET.send({t:'full',to:m.from});
+    if(room.inGame&&!room.seats.includes(m.from))return refuse();
+    if(room.stranger&&room.expect&&!room.expect.includes(m.from))return refuse();
+    if(!(m.from in room.names)&&Object.keys(room.names).length>=4)return refuse();
+    if(room.stranger&&!room.seats.includes(m.from)){const s=room.seats.indexOf(null);if(s<0)return refuse();room.seats[s]=m.from}
+    room.names[m.from]=room.stranger?'':String(m.name||'').slice(0,14);
+    return sendRoom();
+  }
+  if(m.t==='seat'&&!room.inGame&&!room.stranger&&room.seats[m.s]===null&&(m.from in room.names)){const o=room.seats.indexOf(m.from);if(o>=0)room.seats[o]=null;room.seats[m.s]=m.from;return sendRoom()}
+  if(!S||!room.inGame)return m.t==='bye'&&gone(m.from);
+  if(m.t==='req-roll'&&S.phase==='roll'&&P().owner===m.from)roll();
+  if(m.t==='req-move'&&S.phase==='move'&&P().owner===m.from){const mv=S.moves.find(x=>x.i===m.i);if(mv)move(mv)}
+  if(m.t==='bye')gone(m.from);
+}
+function hostMembers(list){
+  if(!room)return;const ids=list.map(x=>x.id);
+  Object.keys(room.names).forEach(id=>{if(id!==NETID&&!ids.includes(id))gone(id)});
+}
+function gone(id){
+  const s=room.seats.indexOf(id);if(s<0&&!(id in room.names))return;
+  if(s>=0)room.seats[s]=null;delete room.names[id];
+  if(!room.inGame||s<0)return sendRoom();
+  NET.send({t:'cpu',s});toCpu(s);
+}
+function hostStart(){
+  onErr();
+  if(!room.stranger&&Object.keys(room.names).some(id=>!room.seats.includes(id)))return onErr('Erst müssen alle eine Figur wählen.');
+  const fill=room.stranger||$('#fillCpu').checked;
+  const players=room.seats.map((id,s)=>id?{type:'human',owner:id,name:seatName(s,id)}:{type:fill?'cpu':'off',name:COL[s].n});
+  if(players.filter(x=>x.type!=='off').length<2)return onErr('Es müssen mindestens zwei mitspielen – warte auf Mitspieler oder lass den Computer mitspielen.');
+  const cfg={players,fast:$('#fast').checked};
+  room.inGame=true;NET.send({t:'start',cfg});startGame(cfg);
+}
+function strangerAutoStart(){
+  const t0=Date.now(),iv=setInterval(()=>{
+    if(!room||!room.host||room.inGame){clearInterval(iv);return}
+    const joined=room.seats.filter(Boolean).length-1,all=room.expect&&room.expect.every(id=>room.seats.includes(id));
+    if(all||(joined>=1&&Date.now()-t0>8000)){clearInterval(iv);hostStart()}
+    else if(Date.now()-t0>15000){clearInterval(iv);leaveOnline();findStrangers()}   // niemand kam – weitersuchen
+  },400);
+}
+// Wenn jemand das Spiel verlässt, übernimmt der Computer seine Figur.
+function toCpu(s){
+  if(!S||!S.players[s]||S.players[s].type!=='human')return;
+  S.players[s].type='cpu';S.players[s].owner=null;log(`${S.players[s].name} ist weg – der Computer übernimmt.`);ui();
+  if(NET&&NET.host&&S.cur===s){if(S.phase==='roll')roll();else if(S.phase==='move')move(aiPick(s,S.moves))}
+}
+
+// ---- Gast
+async function joinRoom(code,stranger){
+  onErr();code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5)return onErr('Der Raumcode hat 5 Zeichen.');
+  room={code,host:false,stranger,seats:[null,null,null,null],names:{},inGame:false,hostId:null};
+  NET={host:false,me:NETID,ch:null,send:()=>{}};
+  try{const ch=await openChan('room-'+code,guestMsg,guestMembers);if(!NET)return ch.close();NET.ch=ch;NET.send=p=>ch.send(p)}
+  catch(e){return netFail(e)}
+  showOnline('room');roomUI();
+  let n=0;const hello=()=>{if(!room||room.hostId)return;
+    if(++n>6){leaveOnline();return onErr('Diesen Raum gibt es nicht (mehr). Ist der Code richtig?')}
+    NET.send({t:'hello',name:stranger?'':myName()});setTimeout(hello,1500)};
+  hello();
+}
+function guestMsg(m){
+  if(!room||!NET||NET.host)return;
+  if(m.to&&m.to!==NETID)return;
+  if(m.t==='full'){leaveOnline();return onErr('Dieser Raum ist schon voll oder das Spiel läuft bereits.')}
+  if(m.t==='room'){room.hostId=m.from;room.seats=m.seats;room.names=m.names;room.stranger=m.stranger;return roomUI()}
+  if(m.from!==room.hostId)return;
+  if(m.t==='start'){room.inGame=true;startGame(m.cfg)}
+  else if(m.t==='roll'||m.t==='move'||m.t==='cpu'){Q.push(m);pump()}
+  else if(m.t==='lobby'){room.inGame=false;if(S){S.game++;S.phase='idle'}Q.length=0;$('#endOv').hidden=true;openSetup('online');showOnline('room');roomUI()}
+  else if(m.t==='bye')hostGone();
+}
+function guestMembers(list){if(room&&room.hostId&&!list.some(x=>x.id===room.hostId))hostGone()}
+function hostGone(){leaveOnline();if(S){S.game++;S.phase='over';battle.hidden=true}$('#endOv').hidden=true;openSetup('online');onErr('Der Gastgeber hat das Spiel verlassen.')}
+
+// Gäste spielen die Nachrichten des Gastgebers der Reihe nach ab. Passt etwas nicht
+// zusammen (z. B. nach einem Verbindungsruckler), wird der Spielstand vom Gastgeber übernommen.
+const Q=[];let qBusy=false;
+async function waitFor(f,ms){const t=Date.now();while(!f()){if(Date.now()-t>ms)return false;await sleep(40)}return true}
+const snap=()=>({cur:S.cur,pcs:S.players.map(x=>x.pcs.slice()),done:S.players.map(x=>x.done),rank:S.rank.slice(),tries:S.tries});
+const same=st=>JSON.stringify(st)===JSON.stringify(snap());
+function applySnap(st){S.game++;S.cur=st.cur;S.players.forEach((x,i)=>{x.pcs=st.pcs[i].slice();x.done=st.done[i]});S.rank=st.rank.slice();S.tries=st.tries;S.phase='roll';battle.hidden=true;board.classList.remove('shake');placeAll();ui()}
+async function pump(){
+  if(qBusy)return;qBusy=true;
+  while(Q.length&&NET&&!NET.host&&S){
+    const ev=Q[0];
+    if(ev.t==='cpu'){Q.shift();toCpu(ev.s);continue}
+    if(ev.t==='roll'){const ok=await waitFor(()=>S.phase==='roll',8000);Q.shift();if(!ok||!same(ev.st))applySnap(ev.st);roll(ev.d);continue}
+    if(ev.t==='move'){const ok=await waitFor(()=>S.phase==='move',8000);Q.shift();const m=ok&&S.moves.find(x=>x.i===ev.i);if(m)move(m);continue}
+    Q.shift();
+  }
+  qBusy=false;
+}
+
+// ---- Mit Fremden: Wartebereich. Wer am längsten wartet, wird Gastgeber und lädt bis zu drei andere ein.
+let lobby=null,mmTimer=null,lobbyList=[];
+async function findStrangers(){
+  onErr();showOnline('search');$('#searchInfo').textContent='Suche Mitspieler …';
+  try{
+    const l=await openChan('lobby',m=>{if(m.t==='invite'&&m.ids.includes(NETID)&&lobby){stopSearch();joinRoom(m.code,true)}},list=>{
+      if(!lobby)return;
+      const w=list.slice().sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));lobbyList=w;
+      $('#searchInfo').textContent=w.length>1?`${w.length-1} Mitspieler gefunden – gleich geht's los …`:'Suche Mitspieler … gerade ist noch niemand da.';
+      if(w[0].id===NETID&&w.length>=2){if(w.length>=4)invite();else if(!mmTimer)mmTimer=setTimeout(invite,5000)}
+      else{clearTimeout(mmTimer);mmTimer=null}
+    });
+    lobby=l;
+  }catch(e){netFail(e)}
+}
+async function invite(){
+  clearTimeout(mmTimer);mmTimer=null;if(!lobby)return;
+  const ids=lobbyList.filter(x=>x.id!==NETID).slice(0,3).map(x=>x.id);if(!ids.length)return;
+  const lb=lobby;lobby=null;
+  await createRoom(true,ids);
+  if(room&&room.host)lb.send({t:'invite',code:room.code,ids});
+  setTimeout(()=>lb.close(),600);
+}
+function stopSearch(){clearTimeout(mmTimer);mmTimer=null;if(lobby){const l=lobby;lobby=null;l.close()}}
+
+// ---- Knöpfe
+$('#tabLocal').onclick=()=>{if(NET||lobby)return onErr('Du bist gerade online. Erst „Raum verlassen“ bzw. „Abbrechen“.');setTab('local')};
+$('#tabOnline').onclick=()=>setTab('online');
+try{$('#myName').value=localStorage.getItem('kbw-name')||''}catch(e){}
+$('#myName').oninput=()=>{try{localStorage.setItem('kbw-name',myName())}catch(e){}};
+$('#mkRoom').onclick=()=>createRoom(false);
+$('#joinBtn').onclick=()=>joinRoom($('#codeIn').value,false);
+$('#codeIn').onkeydown=e=>{if(e.key==='Enter')$('#joinBtn').click()};
+$('#strBtn').onclick=findStrangers;
+$('#stopSearch').onclick=()=>{stopSearch();showOnline('menu')};
+$('#goOnline').onclick=hostStart;
+$('#leaveRoom').onclick=()=>{leaveOnline();onErr()};
+$('#shareRoom').onclick=async()=>{
+  const url=location.origin+location.pathname+'?raum='+room.code,text=`Spiel mit mir „kiki.bros.bot Würfel Ärger“! Raumcode: ${room.code}`;
+  if(navigator.share){try{await navigator.share({title:'kiki.bros.bot Würfel Ärger',text,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);onErr('Einladung kopiert – jetzt z. B. in WhatsApp einfügen.')}catch(e){onErr('Raumcode: '+room.code)}
+};
+window.addEventListener('pagehide',()=>{if(NET)try{NET.send({t:'bye'})}catch(e){}});
+{const r=new URLSearchParams(location.search).get('raum');if(r){setTab('online');$('#codeIn').value=r.toUpperCase().slice(0,5)}}
 }
 </script>
 </body>
