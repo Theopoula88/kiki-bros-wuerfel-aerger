@@ -90,4 +90,6 @@ Bewertet jeden möglichen Zug mit Punkten: Rauswerfen (sehr hoch), Herauskommen,
 - **Online spielen mit Freunden per Raumcode** (braucht einen Echtzeit-Dienst wie Supabase Realtime; Würfelergebnisse sollten nicht vom Browser eines Spielers kommen). Ohne Chat, ohne Fotos, ohne echte Namen.
 - Online mit Fremden nur mit zusätzlichem Schutz (kinderfreundliches Projekt), Datenschutzerklärung nötig.
 - Optional ein kinderfreundlicher Computer-Modus wie beim kiki.bros.bot-Tic-Tac-Toe (Kind gewinnt regelmäßig).
-- Veröffentlichung über GitHub Pages.
+- Veröffentlicht: https://theopoula88.github.io/kiki-bros-wuerfel-aerger/ (Code: https://github.com/Theopoula88/kiki-bros-wuerfel-aerger)
+- Supabase-Projekt „kiki-bros-wuerfel-aerger“, Region Frankfurt, RLS automatisch an; nur Realtime wird genutzt.
+- Noch offen: Impressum und Datenschutz ausfüllen.
