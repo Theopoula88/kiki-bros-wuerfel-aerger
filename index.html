@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kiki.bros.bot Würfel Ärger</title>
+   <script src="sprachen.js"></script>
 <meta name="description" content="kiki.bros.bot Würfel Ärger: Ein Würfel-Laufspiel für 2 bis 4 Spieler mit Kiki, Mick, Joti und Biskoti – würfeln, ziehen, rauswerfen und alle vier Figuren ins Ziel bringen. Mit Bouzouki-Klängen.">
 <style>
 /* kiki.bros.bot Würfel Ärger
@@ -181,6 +182,7 @@ label.ck input{width:20px;height:20px}
       <p class="hint" style="margin:0">Wer spielt mit? Wähle für jede Figur Mensch, Computer oder aus (mind. 2 Spieler). Freiwillig: Ins Feld kannst du einen eigenen Namen schreiben, mit „📷 Bild“ ein eigenes Foto hochladen.</p></div>
     </div>
     <div class="tabs"><button type="button" id="tabLocal" class="on">📱 An diesem Gerät</button><button type="button" id="tabOnline">🌐 Online</button></div>
+     <p class="fremde"><b>🌍 Gut zu wissen:</b> Bei „Online“ kann man auch mit fremden Personen spielen. Kinder bitte nur mit Erlaubnis der Eltern.</p>
     <div id="paneLocal">
       <div class="setup" id="setup"></div>
       <label class="ck"><input type="checkbox" id="fast"> Computer zieht schnell</label>
@@ -813,7 +815,7 @@ $('#stopSearch').onclick=()=>{stopSearch();showOnline('menu')};
 $('#goOnline').onclick=hostStart;
 $('#leaveRoom').onclick=()=>{leaveOnline();onErr()};
 $('#shareRoom').onclick=async()=>{
-  const url=location.origin+location.pathname+'?raum='+room.code,text=`Spiel mit mir „kiki.bros.bot Würfel Ärger“! Raumcode: ${room.code}`;
+  const url=location.origin+location.pathname+'?raum='+room.code,text=(window.sprachText||String)(`Spiel mit mir „kiki.bros.bot Würfel Ärger“! Raumcode: ${room.code}`);
   if(navigator.share){try{await navigator.share({title:'kiki.bros.bot Würfel Ärger',text,url})}catch(e){}return}
   try{await navigator.clipboard.writeText(text+'\n'+url);onErr('Einladung kopiert – jetzt z. B. in WhatsApp einfügen.')}catch(e){onErr('Raumcode: '+room.code)}
 };
