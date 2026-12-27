@@ -8,20 +8,24 @@
 body{margin:0;background:#1d4e89;color:#2b1d12;font:16px/1.6 "Segoe UI Rounded","Arial Rounded MT Bold",ui-rounded,"Segoe UI",system-ui,sans-serif;padding:24px 14px}
 main{max-width:760px;margin:auto;background:#fff7ea;border-radius:24px;padding:28px}
 h1{margin-top:0}h2{font-size:20px;margin-top:28px}
-.ph{background:#ffe27a;padding:0 4px;border-radius:4px}
-.box{background:#fff0c2;border-left:5px solid #f2bd1d;padding:12px 16px;border-radius:10px}
 a{color:#1d4e89}
+.sprachen{display:flex;gap:6px;margin-bottom:12px}
+.sprachen button{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #6a3fd8;background:#fff;color:#4a2aa8;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+.sprachen button[aria-pressed=true]{background:#6a3fd8;color:#fff}
+.sprachen button:focus-visible{outline:3px solid #f2bd1d;outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
+<div class="sprachen" role="group" aria-label="Sprache / Language / Γλώσσα"><button type="button" lang="de" aria-label="Deutsch">DE</button><button type="button" lang="en" aria-label="English">EN</button><button type="button" lang="el" aria-label="Ελληνικά">ΕΛ</button></div>
+<section lang="de">
 <p><a href="index.html">← Zurück zum Spiel</a></p>
 <h1>Datenschutzerklärung</h1>
 <h2>1. Verantwortlich</h2>
 <p>Theopoula Sen (kiki.bros.bot)<br>E-Mail: <a href="mailto:sen.office.digital@proton.me">sen.office.digital@proton.me</a><br>Die vollständige Anschrift steht im <a href="impressum.html">Impressum</a>.</p>
 
 <h2>2. Das Spiel auf diesem Gerät</h2>
-<p>Wenn ihr an einem Gerät spielt, bleibt alles im Browser. Gespeichert werden nur eure Spieleinstellungen, Lautstärke und – falls gewählt – eigene Bilder für die Figuren, und zwar ausschließlich im Speicher eures eigenen Browsers („localStorage“). Diese Daten werden nicht an uns oder andere übertragen. Ihr könnt sie jederzeit löschen (rotes × beim Bild oder Browserdaten löschen).</p>
+<p>Wenn ihr an einem Gerät spielt, bleibt alles im Browser. Gespeichert werden nur eure Spieleinstellungen, Lautstärke, Sprache und – falls gewählt – eigene Bilder für die Figuren, und zwar ausschließlich im Speicher eures eigenen Browsers („localStorage“). Diese Daten werden nicht an uns oder andere übertragen. Ihr könnt sie jederzeit löschen (rotes × beim Bild oder Browserdaten löschen).</p>
 
 <h2>3. Hosting der Webseite</h2>
 <p>Die Seite wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie die IP-Adresse, um die Seite auszuliefern. Das ist nötig, um die Seite sicher auszuliefern (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden. GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert.</p>
@@ -38,6 +42,69 @@ a{color:#1d4e89}
 <p>Ihr habt das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
 
 <p><a href="index.html">← Zurück zum Spiel</a> · <a href="impressum.html">Impressum</a></p>
+</section>
+<section lang="en" hidden>
+<p><a href="index.html">← Back to the game</a></p>
+<h1>Privacy policy</h1>
+<h2>1. Who is responsible</h2>
+<p>Theopoula Sen (kiki.bros.bot)<br>Email: <a href="mailto:sen.office.digital@proton.me">sen.office.digital@proton.me</a><br>You will find the full address in the <a href="impressum.html">legal notice</a>.</p>
+
+<h2>2. Playing on this device</h2>
+<p>If you play on one device, everything stays in the browser. Only your game settings, the volume, your language and – if you choose them – your own pictures for the characters are saved, and only in the storage of your own browser (“localStorage”). This data is not sent to us or anyone else. You can delete it at any time (red × on the picture, or delete your browser data).</p>
+
+<h2>3. Hosting of the website</h2>
+<p>The site is provided through GitHub Pages (GitHub Inc., USA). When you open it, GitHub processes technically necessary data such as the IP address. This is needed to deliver the site securely (Art. 6(1)(f) GDPR). Data may be transferred to the USA. According to GitHub, it is certified under the EU-US Data Privacy Framework.</p>
+
+<h2>4. Playing online</h2>
+<p>Only if you choose “Online” is a connection made to the service <b>Supabase</b> (Supabase Inc.). Only the moves (dice numbers, which piece moves) and a random, changing session ID are sent. With “Create a room / Join”, the first name you type in is sent too. When you play with strangers, no names are sent.</p>
+<p>There is <b>no chat</b>, <b>no photos</b> are sent and there is no user account. Games are not stored permanently. Supabase processes the IP address because this is technically necessary for the connection. Data may be transferred to countries outside the EU.</p>
+<p>The program library for the connection is loaded from the service jsDelivr only when you play online; your IP address is sent to jsDelivr when this happens.</p>
+
+<h2>5. Children</h2>
+<p>The game is made to be child-friendly: no communication with others except the moves, no photos, no accounts. We recommend that children only play online with strangers if their parents agree.</p>
+
+<h2>6. Your rights</h2>
+<p>You have the right to access, correction, deletion and restriction of processing, the right to object, and the right to complain to a data protection authority.</p>
+
+<p><a href="index.html">← Back to the game</a> · <a href="impressum.html">Legal notice</a></p>
+</section>
+<section lang="el" hidden>
+<p><a href="index.html">← Πίσω στο παιχνίδι</a></p>
+<h1>Προστασία δεδομένων</h1>
+<h2>1. Υπεύθυνη</h2>
+<p>Theopoula Sen (kiki.bros.bot)<br>Email: <a href="mailto:sen.office.digital@proton.me">sen.office.digital@proton.me</a><br>Η πλήρης διεύθυνση βρίσκεται στα <a href="impressum.html">στοιχεία ταυτότητας</a>.</p>
+
+<h2>2. Το παιχνίδι σε αυτή τη συσκευή</h2>
+<p>Όταν παίζετε σε μία συσκευή, όλα μένουν στον browser. Αποθηκεύονται μόνο οι ρυθμίσεις του παιχνιδιού, η ένταση του ήχου, η γλώσσα και – αν θέλετε – οι δικές σας εικόνες για τις φιγούρες, και αυτό μόνο στη μνήμη του δικού σας browser («localStorage»). Τα δεδομένα αυτά δεν στέλνονται ούτε σε εμάς ούτε σε άλλους. Μπορείτε να τα διαγράψετε όποτε θέλετε (με το κόκκινο × στην εικόνα ή διαγράφοντας τα δεδομένα του browser).</p>
+
+<h2>3. Φιλοξενία της ιστοσελίδας</h2>
+<p>Η σελίδα παρέχεται μέσω του GitHub Pages (GitHub Inc., ΗΠΑ). Όταν την ανοίγετε, το GitHub επεξεργάζεται τεχνικά απαραίτητα δεδομένα, όπως τη διεύθυνση IP. Αυτό χρειάζεται για την ασφαλή παροχή της σελίδας (άρθρο 6 παρ. 1 στοιχείο στ΄ ΓΚΠΔ). Μπορεί να διαβιβαστούν δεδομένα στις ΗΠΑ. Το GitHub δηλώνει ότι είναι πιστοποιημένο σύμφωνα με το Πλαίσιο Προστασίας Δεδομένων ΕΕ-ΗΠΑ.</p>
+
+<h2>4. Παιχνίδι online</h2>
+<p>Μόνο αν επιλέξετε «Online» γίνεται σύνδεση με την υπηρεσία <b>Supabase</b> (Supabase Inc.). Στέλνονται μόνο οι κινήσεις (αριθμοί του ζαριού, ποιο πιόνι κινείται) και ένα τυχαίο αναγνωριστικό που αλλάζει κάθε φορά. Στο «Φτιάξε δωμάτιο / Μπες» στέλνεται και το μικρό όνομα που γράφετε εσείς. Όταν παίζετε με αγνώστους, δεν στέλνονται ονόματα.</p>
+<p><b>Δεν υπάρχει συνομιλία</b>, <b>δεν στέλνονται φωτογραφίες</b> και δεν υπάρχει λογαριασμός χρήστη. Τα παιχνίδια δεν αποθηκεύονται μόνιμα. Το Supabase επεξεργάζεται τη διεύθυνση IP, επειδή αυτό είναι τεχνικά απαραίτητο για τη σύνδεση. Μπορεί να διαβιβαστούν δεδομένα σε χώρες εκτός ΕΕ.</p>
+<p>Η βιβλιοθήκη προγράμματος για τη σύνδεση φορτώνεται από την υπηρεσία jsDelivr μόνο όταν παίζετε online· τότε στέλνεται η διεύθυνση IP στο jsDelivr.</p>
+
+<h2>5. Παιδιά</h2>
+<p>Το παιχνίδι είναι φτιαγμένο φιλικά για παιδιά: καμία επικοινωνία με άλλους εκτός από τις κινήσεις, χωρίς φωτογραφίες, χωρίς λογαριασμούς. Συνιστούμε τα παιδιά να παίζουν online με αγνώστους μόνο αν συμφωνούν οι γονείς.</p>
+
+<h2>6. Τα δικαιώματά σας</h2>
+<p>Έχετε δικαίωμα πρόσβασης, διόρθωσης, διαγραφής, περιορισμού της επεξεργασίας, εναντίωσης και καταγγελίας σε αρχή προστασίας δεδομένων.</p>
+
+<p><a href="index.html">← Πίσω στο παιχνίδι</a> · <a href="impressum.html">Στοιχεία ταυτότητας</a></p>
+</section>
 </main>
+<script>
+{
+  const T={de:'Datenschutz – kiki.bros.bot Würfel Ärger',en:'Privacy policy – kiki.bros.bot Dice Trouble',el:'Προστασία δεδομένων – kiki.bros.bot Μπελάς με τα ζάρια'};
+  const fach=/kekswelt/i.test(location.pathname)?'kekswelt-sprache':'kikiSprache';
+  let s=null;try{s=localStorage.getItem(fach)}catch(e){}
+  if(!T[s])s=(navigator.language||'de').slice(0,2);
+  if(!T[s])s='de';
+  const zeigen=()=>{document.documentElement.lang=s;document.title=T[s];document.querySelectorAll('section[lang]').forEach(x=>x.hidden=x.lang!==s);document.querySelectorAll('.sprachen button').forEach(b=>b.setAttribute('aria-pressed',String(b.lang===s)))};
+  document.querySelectorAll('.sprachen button').forEach(b=>b.addEventListener('click',()=>{s=b.lang;try{localStorage.setItem(fach,s)}catch(e){}zeigen()}));
+  zeigen();
+}
+</script>
 </body>
 </html>
